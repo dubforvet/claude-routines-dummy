@@ -1,0 +1,72 @@
+To: dubforvetpaypal@gmail.com
+Subject: Crypto trading terminal - feature ideas from recent platform releases
+
+Recent platform features that could inspire new or improved capabilities for the custom crypto trading terminal. Filtered for order flow, liquidations, volume profile/VWAP, heatmap/order book depth, chart rendering, and exchange integrations. Pure bug fixes and UI polish are excluded.
+
+================================
+TRADINGVIEW (Q1 2026)
+================================
+
+1. Footprints in Pine Script
+   What they did: Exposed intrabar volume footprint data (per-price bid/ask volume inside each candle) to Pine Script, so users can build custom footprint indicators, extract precise volume metrics, and analyze intrabar activity without resorting to lower-timeframe hacks.
+   How it could apply: Expose our footprint data to a scripting/expression layer in the terminal so users can write their own imbalance detectors, absorption alerts, and aggregated-delta indicators against raw aggressor data instead of waiting for built-ins.
+
+2. Volume footprint chart - table view summary pane
+   What they did: Added a structured table pane underneath the footprint chart showing detailed per-bar statistics (delta, volume, imbalance counts, POC) in a tabular form alongside the visual chart.
+   How it could apply: Add a synced data table beneath our footprint/cluster chart that lists per-bar stats so traders can scan numerically (and copy/export) instead of squinting at colored cells - especially useful for replay/research workflows.
+
+3. Volume footprint alerts (4 imbalance conditions)
+   What they did: Allowed alerts to be set directly on footprint events with four built-in imbalance pattern conditions (e.g., stacked imbalances, delta flips), firing the moment those order-flow signals appear.
+   How it could apply: Build first-class footprint-event alerts (stacked imbalance, absorption, delta divergence, exhaustion) into our alert engine so users don't have to roll their own polling logic on top of trade tape.
+
+4. VWAP - exact data load to reach anchor
+   What they did: Improved the VWAP indicator so it loads exactly the data range needed to compute from the user-set anchor instead of throwing "insufficient data" errors or under-loading.
+   How it could apply: Make our anchored VWAP / session VWAP fetch enough historical aggTrade data on-demand to honor any user anchor (e.g., anchor to last swing low from 3 weeks ago) without silent truncation.
+
+================================
+BOOKMAP (Dec 2025 - Jan 2026)
+================================
+
+5. Min/max display for BBO and last price
+   What they did: Added an option to render the rolling min and max of the best bid/offer and last-traded price as persistent reference lines on the heatmap chart.
+   How it could apply: On our heatmap/depth view, render rolling-window highs/lows of last trade and BBO as lightweight horizontal lines - cheap visual context for intraday range without requiring a separate indicator.
+
+6. MBO (Market By Order) bundle - now extended to crypto
+   What they did: Productized full Market-By-Order data (individual queue position per order, not just aggregated levels) for crypto in addition to futures/stocks, enabling iceberg detection and queue-position analysis.
+   How it could apply: Where exchanges expose per-order updates (e.g., Coinbase L3, dYdX), build a per-order layer in our depth view to detect icebergs, refill patterns, and order-cancellation cascades that aggregated L2 hides.
+
+================================
+AGGR.TRADE (2025 changelog)
+================================
+
+7. Hyperliquid exchange integration (v3.8.0, Jul 2025)
+   What they did: Added native trade-feed support for Hyperliquid, the on-chain perp DEX with significant volume share.
+   How it could apply: Add Hyperliquid to our aggregated tape and CVD - on-chain perp flow is increasingly meaningful and missing it leaves a blind spot in cross-venue aggressor totals.
+
+8. Aster exchange + enhanced Bitget API (v3.8.2, Nov 2025)
+   What they did: Integrated Aster (newer perp DEX) and upgraded the Bitget connector to use a more complete API surface for trades and order book.
+   How it could apply: Periodically audit and upgrade our exchange connectors - especially Bitget and Bybit, where API surfaces have expanded - and add emerging perp DEXes (Aster, Hyperliquid, Paradex) to keep aggregated flow representative.
+
+================================
+HYBLOCK CAPITAL
+================================
+
+9. Delta-neutral liquidation analysis
+   What they did: Computes liquidation pressure isolated from overall directional market exposure, so the heatmap shows liquidation risk independent of net positioning.
+   How it could apply: Add a "delta-neutral" mode to our liquidation heatmap that subtracts net OI bias, surfacing the underlying liquidation cluster shape rather than letting a directional skew dominate the visual.
+
+10. Liquidation zones weighted by position size and leverage distribution
+    What they did: Their proprietary algorithm weights estimated liquidation levels by inferred position size and the distribution of leverage in use, rather than treating all leverage tiers equally.
+    How it could apply: Replace flat "every leverage tier equal" liquidation bands in our heatmap with a weighting derived from funding/OI deltas and recent fill sizes, so high-conviction clusters are visually emphasized.
+
+11. Custom liquidation threshold alerts
+    What they did: Lets users configure alerts that fire when price approaches specific liquidation cluster thresholds, scoped per asset.
+    How it could apply: Add a "liquidation proximity" alert type to our terminal - user picks an asset and a cluster magnitude, and we alert when price closes within N% of a cluster of >$X estimated size.
+
+================================
+SUMMARY / SUGGESTED PRIORITIES
+================================
+
+- High-impact, lower-effort: items #5 (BBO min/max lines), #7-8 (exchange connector additions), #11 (liquidation proximity alerts).
+- High-impact, higher-effort: items #1 (scriptable footprint), #6 (MBO/L3 layer), #9-10 (smarter liquidation heatmap weighting).
+- Quality-of-life parity wins: items #2 (footprint table pane), #3 (built-in footprint alerts), #4 (anchored VWAP data correctness).
