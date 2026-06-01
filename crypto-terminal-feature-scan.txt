@@ -1,0 +1,138 @@
+To: dubforvetpaypal@gmail.com
+Subject: Crypto trading platform feature scan — ideas for the custom terminal
+
+Recent / new features from major crypto trading platforms, filtered for items that could inspire features in our custom terminal. Each item: what the platform did + how it could apply to us. Pure bug fixes, UI polish, and platform-specific items are skipped.
+
+=========================================
+TRADINGVIEW (Q1 2026)
+=========================================
+
+Volume Footprint table summary
+- What they did: Added a configurable pane below the footprint chart showing up to 15 per-bar metrics (volume, delta %, HL range, OI high/low, cumulative delta, etc.).
+- How it applies: Pair our footprint with a synced metrics panel so traders can pivot the same bar across delta, imbalance, and OI without re-reading the chart.
+
+request.footprint() exposed in Pine Script
+- What they did: Made raw footprint data programmatically accessible inside their scripting layer.
+- How it applies: Expose footprint primitives in our own scripting/alerts API so users can build custom imbalance, absorption, and exhaustion alerts on top of our data.
+
+New derivatives feeds (CoinEx perps, BYDFi perps, Antarctic Exchange)
+- What they did: Expanded perp data coverage beyond the big-three exchanges.
+- How it applies: Add a "second-tier perp" feed group so users can spot divergences between Binance/Bybit/OKX prints and smaller venues that often lead on smaller-cap pairs.
+
+=========================================
+COINGLASS
+=========================================
+
+New L2/L3 orderbook + heatmap API endpoints (Orderbook Heatmap, Large Orderbook, Large Orderbook History)
+- What they did: Promoted internal heatmap and large-resting-order data to first-class API endpoints with history.
+- How it applies: Persist our own orderbook snapshots so users can replay large-order placement/cancellation through time, not just see the live state.
+
+Hyperliquid Whale Alert + Whale Position endpoints ($1M+ notional)
+- What they did: Surfaced on-DEX whale entries/exits and live position sizes as a dedicated feed.
+- How it applies: Add a "whale tape" panel that filters our trade stream by notional threshold and ties each large print back to a position lifecycle (entry -> add -> close).
+
+Combined cross-exchange orderbook depth (BTC/USDT mergev2)
+- What they did: Aggregated multiple venues into a single normalized depth view.
+- How it applies: Build a true aggregated DOM so users see consolidated bid/ask liquidity across Binance/Bybit/OKX rather than juggling three panels.
+
+=========================================
+BOOKMAP
+=========================================
+
+40 FPS heatmap rendering
+- What they did: Pushed order-book heatmap refresh to 40 frames/sec so liquidity builds/pulls are visible as motion.
+- How it applies: Move our heatmap renderer to a GPU/WebGL pipeline targeting 30+ FPS — current canvas redraws will hide the iceberg/spoof behavior that matters most.
+
+Multibook (aggregated heatmap across 5 crypto exchanges)
+- What they did: Stacked multiple exchange order books into one heatmap layer.
+- How it applies: Add per-exchange color channels to our heatmap so a user can see, at one price level, which venue is holding the liquidity (Binance blue, Bybit orange, OKX green).
+
+AI delta-divergence + heatmap pattern alerts
+- What they did: Auto-detect divergences between CVD and price, plus recurring heatmap patterns, and raise alerts.
+- How it applies: Ship a small set of out-of-the-box detectors (CVD divergence, stacked iceberg, liquidity vacuum) instead of expecting every user to script their own.
+
+=========================================
+HYBLOCK CAPITAL
+=========================================
+
+Estimated liquidation heatmap (projected from OI distribution)
+- What they did: Modeled where leveraged positions will be force-closed based on current open-interest distribution and posted it as a forward-looking heatmap.
+- How it applies: Overlay projected liquidation clusters on our chart as forward bands — far more actionable than Coinglass-style backward-looking heatmaps.
+
+True Volume Delta
+- What they did: Estimated real aggressor delta by reconciling exchange-reported volume against orderbook movement.
+- How it applies: Add a "reconciled delta" series for venues that under-report (or wash-trade) volume, so our CVD line is not silently skewed by feed quality.
+
+=========================================
+AGGR.TRADE V4
+=========================================
+
+Hardware-accelerated trade stream (millions of events/sec)
+- What they did: Rewrote the renderer so the UI stays smooth under firehose trade load.
+- How it applies: Stress-test our trade tape under Binance + Bybit + OKX combined load and move to a Web Worker / off-main-thread pipeline before we hit the wall.
+
+Whale tracking with $100K+ filter
+- What they did: One-click noise filter that hides everything below a notional threshold.
+- How it applies: Add a notional slider on the trade tape and bubble overlay — single most useful feature for cleaning up high-volume pairs.
+
+=========================================
+EXOCHARTS
+=========================================
+
+Tick Imbalance Bars, Notional Value Bars, Entropy Bars
+- What they did: Shipped non-time-based bar types where each bar closes on order flow imbalance, traded notional, or information-theoretic entropy.
+- How it applies: Add notional-value bars (each bar = $X traded) as an option — far better than time bars for low-volume hours where traditional candles are noise.
+
+Big Trades replay
+- What they did: Overlays limit + market large trades on the chart with a replay slider.
+- How it applies: Add a "replay" mode to our trade tape so users can scrub backward through a move and watch how the large orders actually printed.
+
+Dynamic Pair Aggregation for live data
+- What they did: Built live charts the same way historical charts are built, so TPO/PnF/Renko stay consistent across past and present.
+- How it applies: Unify our historical and live aggregation paths — current split causes TPO/profile drift at the chart's "now" edge.
+
+=========================================
+QUANTOWER
+=========================================
+
+60+ exchange/broker connections in one platform
+- What they did: Treated venue connectivity as a core product, not an integration backlog.
+- How it applies: Refactor our exchange adapters behind a single normalized interface so adding a new venue is one adapter file, not a feature project.
+
+=========================================
+EXCHANGE-LEVEL CHANGES (BINANCE / BYBIT / OKX 2026)
+=========================================
+
+OKX SBE bbo-tbt channel (low-latency BBO, March 2026)
+- What they did: Opened a low-latency, tick-by-tick best-bid/offer channel using simple binary encoding.
+- How it applies: Migrate our OKX BBO subscription to this channel — measurable latency cut on the venue most users complain is "laggy."
+
+Bybit websocket orderbook delta stream
+- What they did: Snapshot + delta stream pattern that keeps client-side book in sync without re-snapshotting.
+- How it applies: Confirm our Bybit adapter is delta-based (not polling/resnapshotting) — a common source of phantom liquidity in our heatmap.
+
+OKX Signal Clone API
+- What they did: Generated a universal sharing link from an order ID so other traders can clone the setup.
+- How it applies: Add a "share trade idea" link from any open position in our terminal — even without copy-trading, it's a viral loop for free.
+
+=========================================
+VELO DATA
+=========================================
+
+Multi-exchange aggregated derivatives dashboard
+- What they did: Unified OI, funding, long/short, liquidations across Binance/Bybit/OKX/others into one cross-exchange view.
+- How it applies: Add an aggregated derivatives header bar to our terminal showing summed OI + funding-rate spread across venues, with click-through to per-exchange breakdown.
+
+Basis spread tracking
+- What they did: Tracked perp vs spot basis as a first-class metric.
+- How it applies: Add a basis indicator and basis alert — high basis often precedes liquidation cascades that our liquidation heatmap would then visualize.
+
+=========================================
+TOP PRIORITIES IF WE HAD TO PICK 5
+=========================================
+
+1. GPU/WebGL heatmap renderer at 30+ FPS (Bookmap).
+2. Projected/forward liquidation heatmap from OI (Hyblock).
+3. Notional-threshold filter on trade tape + bubbles (Aggr V4).
+4. Aggregated cross-exchange DOM with per-venue color channels (Coinglass + Bookmap Multibook).
+5. Notional-value bars as a non-time-based chart type (Exocharts).
